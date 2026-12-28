@@ -15,6 +15,7 @@ npx serve .
 - 3D engine: [three.js](https://threejs.org) r160 (MIT), loaded from jsDelivr
 - Character bodies: MakeHuman base meshes (CC0)
 - Fonts: Teko, Hind and Baloo 2 from Google Fonts (OFL)
+- Station announcements: made with the Piper Hindi voice "priyamvada" (CC BY-NC-SA 4.0, non-commercial). Replace `voice.js` before any commercial use
 - Railway: station names, order and kilometres follow the Patna–Islampur MEMU timetable; distances are shortened and the scenery is imagined
 - Metro: the 12 Blue Line stations are real and in order, though several are not open yet. The look of the stations and tunnels is imagined
 - Flyovers follow real ones in a simplified form. Ghat positions are approximate

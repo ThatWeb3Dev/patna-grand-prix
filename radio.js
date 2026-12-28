@@ -31,10 +31,11 @@ const RADIO=(()=>{
  async function save(l){try{const s=(await db()).transaction('s','readwrite').objectStore('s');l.forEach(f=>s.add(f))}catch{}}
  const name=()=>st<P.length?P[st].n:files[cur]?files[cur].name.replace(/\.[^.]+$/,''):'No songs added yet';
  function song(i){if(!files.length)return;cur=(i+files.length)%files.length;if(!el){el=new Audio;el.onended=()=>song(cur+1);el.onerror=()=>{if(files.length>1)song(cur+1)}}if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(files[cur]);el.volume=muted?0:vol*.8;el.play().catch(()=>{});cb()}
- function apply(){const syn=want&&!muted&&st<P.length;if(x){out.gain.setTargetAtTime(syn?.42*vol:0,x.currentTime,.12)}if(syn&&!on){on=true;step=0;next=(x?.currentTime||0)+.08;timer=setInterval(sched,60)}else if(!syn&&on){on=false;clearInterval(timer)}
-  if(st==P.length&&want&&!muted){if(!el||!el.src)song(Math.max(0,cur));else{el.volume=vol*.8;el.play().catch(()=>{})}}else el?.pause();cb()}
+ let dk=1;
+ function apply(){const syn=want&&!muted&&st<P.length;if(x){out.gain.setTargetAtTime(syn?.42*vol*dk:0,x.currentTime,.12)}if(syn&&!on){on=true;step=0;next=(x?.currentTime||0)+.08;timer=setInterval(sched,60)}else if(!syn&&on){on=false;clearInterval(timer)}
+  if(st==P.length&&want&&!muted){if(!el||!el.src)song(Math.max(0,cur));else{el.volume=vol*.8*dk;el.play().catch(()=>{})}}else el?.pause();cb()}
  load();
- return{ctx(c){if(!x&&c)ac(c);apply()},play(v){want=v;apply()},mute(v){muted=v;apply()},get off(){return st>P.length},get station(){return st<P.length?'Patna FM':st==P.length?'My songs':'Radio off'},get name(){return st>P.length?'':name()},get count(){return files.length},
+ return{duck(v){dk=v?.28:1;apply()},ctx(c){if(!x&&c)ac(c);apply()},play(v){want=v;apply()},mute(v){muted=v;apply()},get off(){return st>P.length},get station(){return st<P.length?'Patna FM':st==P.length?'My songs':'Radio off'},get name(){return st>P.length?'':name()},get count(){return files.length},
   nextStation(){st=st<P.length?(files.length?P.length:P.length+1):st==P.length?P.length+1:0;on&&(clearInterval(timer),on=false);apply()},nextSong(){if(st>P.length)st=0;else if(st==P.length)return song(cur+1);else st=(st+1)%P.length;on&&(clearInterval(timer),on=false);apply()},
   add(l){l=[...l].filter(f=>f.type.startsWith('audio')||/\.(mp3|m4a|aac|ogg|wav|flac|opus)$/i.test(f.name));if(!l.length)return 0;const at=files.length;files.push(...l);save(l);st=P.length;on&&(clearInterval(timer),on=false);if(want&&!muted){song(at)}else{cur=at;if(el){el.pause();el.removeAttribute('src')}cb()}return l.length},
   async clear(){el?.pause();files=[];cur=-1;if(st==P.length)st=0;try{(await db()).transaction('s','readwrite').objectStore('s').clear()}catch{}apply()},set onchange(f){cb=f},list(){return files.map(f=>f.name)}}})();
