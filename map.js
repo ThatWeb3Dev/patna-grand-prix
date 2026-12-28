@@ -16,7 +16,7 @@ const ROADS=[
  {n:'Bailey Road',hi:'बेली रोड · नेहरू पथ',w:17,k:'hw',p:P('w 262,549 290,530 365,483 455,420 560,366 640,328 735,285 790,262 850,256 950,245 985,241 a 400,505 430,511 480,521.6 570,534 611,539 693,556 783.6,579 830,585 874,598')},
  {n:'Fraser Road',hi:'फ्रेज़र रोड',w:12,k:'hw',p:P('a 772,268 763,300 751,353 736.5,415 710,425 673,411 656,419 634,472 611,539 612,567 614,600 613,633 599,641 597,674 587,719 578,762')},
  {n:'Exhibition Road',hi:'एग्ज़िबिशन रोड',w:13,k:'hw',p:P('a 865,314 849,361.5 829,427 804,505 782,577 771,600 753,670 750,696 755,735 763,780 769,834 780,848')},
- {n:'Station Road',hi:'न्यू मार्केट स्टेशन रोड',w:13,k:'hw',p:P('a 747,696 710,711 660.5,727 603,746 575,768 540,785 480,813 439,845 388,867 343,887 288,905 178,950 48,990 8,997 -92,1035 -282,1110')},
+ {n:'Station Road',hi:'न्यू मार्केट स्टेशन रोड',w:15,k:'hw',p:P('a 747,696 710,711 660.5,727 603,746 575,768 540,785 480,813 439,845 388,867 343,887 288,905 178,950 48,990 8,997 -92,1035 -282,1110')},
  {n:'Bhattacharya Road',hi:'भट्टाचार्य रोड',w:12,k:'hw',p:P('a 874,598 841,633 816,659 759,688 750,696')},
  {n:'Beer Chand Patel Path',hi:'वीर चंद पटेल पथ',w:17,k:'hw',p:P('a 327,497 323,546 302,600 240.5,731 220,797 183,887 172,948')},
  {n:'Atal Path',hi:'अटल पथ',w:16,k:'hw',p:P('w 240,60 310,170 400,310 460,415 520,510 600,620 680,685 760,712 825,696')},
@@ -138,7 +138,9 @@ const TRACKS=[
  {id:'big',n:'Marine Drive Circuit',hi:'मरीन ड्राइव',d:'Past Golghar, round Gandhi Maidan, over to JP Ganga Path and flat out beside the Ganga.',closed:1,laps:2,w:10,
   p:P('a 640,79 700,83 745,93 795,113 850,130 960,158 1015,173 1021,246 1010,303 986,323 941,335 900,325 865,314 820,290 772,268 760,215 763,165 768,125 748,100 723,80 728,35 740,-10 738,-26 700,-30 660,-26 646,-56 620,-64.5 560,-78 500,-91 485,-72 465,-45 451,15 500,45 572,80 610,78')},
  {id:'sprint',n:'Station Sprint',hi:'ट्रेन छूट जाएगी!',d:'Bihar Museum to Patna Junction by Bailey Road, Dak Bungalow and Fraser Road. The train will not wait.',closed:0,laps:1,w:10,
-  p:P('w 455,420 560,366 640,328 735,285 790,262 850,256 950,245 985,241 a 400,505 430,511 480,521.6 570,534 606,539 612,567 614,600 613,633 599,641 597,674 587,719 577,764 584,790 588,811')}];
+  p:P('w 455,420 560,366 640,328 735,285 790,262 850,256 950,245 985,241 a 400,505 430,511 480,521.6 570,534 606,539 612,567 614,600 613,633 599,641 597,674 587,719 577,764 584,790 588,811')},
+ {id:'fly',n:'Flyover Rush',hi:'फ्लाईओवर रफ़्तार',d:'Down Atal Path, over the R Block and Chiraiyatand flyovers, then into Kankarbagh.',closed:0,laps:1,w:8.5,
+  p:P('w 270,107 310,170 400,310 460,415 520,510 600,620 680,685 760,712 a 178,950 288,905 343,887 388,867 439,845 480,813 540,785 575,768 603,746 660.5,727 710,711 747,696 755,735 763,780 769,834 780,848 900,842 998,830 1060,823 1134,817 1187,825 1300,841')}];
 
 /* geometry helpers */
 function roundPath(p,cut,closed){const o=[],n=p.length;
@@ -159,7 +161,15 @@ class Path{constructor(pts,closed,step=2){this.closed=closed;const p=closed?[...
  near(x,z,hint=-1,win=40){let b=1e9,bi=0;const n=this.n;if(hint<0){for(let i=0;i<n;i++){const d=(this.p[i][0]-x)**2+(this.p[i][1]-z)**2;if(d<b)b=d,bi=i}}
   else for(let j=-win;j<=win;j++){const i=this.I(hint+j),d=(this.p[i][0]-x)**2+(this.p[i][1]-z)**2;if(d<b)b=d,bi=i}
   return{i:bi,d:Math.sqrt(b)}}}
-ROADS.forEach(r=>{r.path=new Path(roundPath(r.p,r.k=='ln'?7:16,0),0,3)});
+/* flyovers that run above a road that stays open below: same line, narrower deck */
+const over=(base,n,hi,w,a,b)=>{const r=ROADS.find(q=>q.n==base),p=new Path(roundPath(r.p,16,0),0,3),i=p.near(...W(...a)).i,j=p.near(...W(...b)).i,q=p.p.slice(Math.min(i,j),Math.max(i,j)+1);ROADS.push({n,hi,w,k:'rd',ovr:r,raw:1,p:q})};
+over('Ashok Rajpath','Ashok Rajpath Double Decker, Upper','अशोक राजपथ डबल डेकर · ऊपरी',8.4,['a',1015,172],['a',1330,114]);
+over('Ashok Rajpath','Ashok Rajpath Double Decker, Lower','अशोक राजपथ डबल डेकर · निचला',8.4,['a',1015,172],['a',1330,114]);
+over('Atal Path','Atal Path Flyover','अटल पथ फ्लाईओवर',8.6,['w',330,201],['w',590,607]);
+over('Bailey Road','Lohia Path Chakra','लोहिया पथ चक्र',8.8,['w',655,321],['w',975,243]);
+over('Bailey Road','Sheikhpura Flyover','शेखपुरा फ्लाईओवर',8.6,['w',275,540],['w',430,437]);
+over('Station Road','R Block Flyover','आर ब्लॉक फ्लाईओवर',7.4,['a',195,942],['a',425,851]);
+ROADS.forEach(r=>{r.path=r.raw?new Path(r.p,0,3):new Path(roundPath(r.p,r.k=='ln'?7:16,0),0,3)});
 TRACKS.forEach(t=>{t.path=new Path(roundPath(t.p,20,t.closed),t.closed,2)});
 
 /* spatial hash used for street lookup and collisions */
@@ -174,3 +184,19 @@ function roadAt(x,z){let b=99,r=null,br=99;for(const o of roadHash.get(x,z)){con
 
 /* race start points, shown on the map and on the road */
 TRACKS.forEach((t,i)=>{const q=t.path.at(t.closed?4:40);PLACES.push({id:'race-'+t.id,c:'r',n:'Race: '+t.n,hi:t.hi+' रेस',at:[q.x,q.z],r:7,race:i})});
+
+/* which stretches are carried in the air, and how high */
+const DECKDEF=(add,rd,hitRail)=>{
+ const span=(n,o={})=>{const r=rd(n),L=r.path.L;add(r,{id:o.id,n,hi:r.hi,top:o.top||6.8,a:(o.s0||0)+(o.ra||95),b:L-(o.e||0)-(o.ra||95),ra:o.ra||95,rb:o.ra||95,ovr:1,...o.x})};
+ const ex=rd('Exhibition Road'),j=hitRail(ex);add(ex,{id:'chir',n:'Chiraiyatand Flyover',hi:'चिरैयाटाँड़ फ्लाईओवर',top:6.8,a:j-14,b:j+14,ra:84,rb:80});
+ const mp=rd('Mithapur Overbridge Road'),q=hitRail(mp);add(mp,{id:'mith',n:'Mithapur Flyover',hi:'मीठापुर फ्लाईओवर',top:6.8,a:q-14,b:q+14,ra:78,rb:90});
+ {const r=rd('Ashok Rajpath Double Decker, Upper'),L=r.path.L;add(r,{id:'dd2',n:'Ashok Rajpath Double Decker',hi:'डबल डेकर पुल · ऊपरी',top:12.8,a:200,b:L-200,ra:172,rb:172,ovr:1,portal:[245,L-235]})}
+ {const r=rd('Ashok Rajpath Double Decker, Lower'),L=r.path.L;add(r,{id:'dd1',n:'Ashok Rajpath Double Decker',hi:'डबल डेकर पुल · निचला',top:6.4,a:348,b:L-348,ra:90,rb:90,ovr:1})}
+ span('Atal Path Flyover',{id:'atal',s0:4,e:4});span('Lohia Path Chakra',{id:'lohia',s0:4,e:4});span('Sheikhpura Flyover',{id:'sheikh',s0:4,e:4});span('R Block Flyover',{id:'rblock',s0:4,e:4,ra:88})};
+/* the river bank, west to east, and the ghats along it (places are approximate) */
+const BANK=PONDS[0].p.slice(0,18);
+const bankAt=x=>{for(let i=1;i<BANK.length;i++){const a=BANK[i-1],b=BANK[i];if(x<=b[0]){const u=(x-a[0])/(b[0]-a[0]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);return{x,z:a[1]+(b[1]-a[1])*u,nx:(b[1]-a[1])/l,nz:-(b[0]-a[0])/l}}}return{x,z:0,nx:0,nz:-1}};
+const GHATS=[['digha','Digha Ghat','दीघा घाट',-890],['lct','LCT Ghat','एलसीटी घाट',20],['rajapur','Rajapur Pul Ghat','राजापुर पुल घाट',215],['bans','Bans Ghat','बाँस घाट',505],['collect','Collectorate Ghat','कलेक्ट्रेट घाट',985],['krishna','Krishna Ghat','कृष्णा घाट',1262],['gandhi','Gandhi Ghat','गाँधी घाट',1931]].map(([id,n,hi,px])=>{const b=bankAt((px-611)*PX);return{id,n,hi,b,at:[b.x,b.z],dock:[b.x+b.nx*13,b.z+b.nz*13],h:Math.atan2(b.nx,b.nz)}});
+{const jp=ROADS.find(r=>r.jp).path;for(const g of GHATS){const n=jp.near(...g.at);if(n.d<75){const q=jp.at(n.i*3,(g.b.nx*jp.t[n.i][1]-g.b.nz*jp.t[n.i][0]>0?1:-1)*6.6);g.road=[q.x,q.z,q.h]}PLACES.push({id:'g-'+g.id,c:'l',n:g.n,hi:g.hi,at:g.road?[g.road[0],g.road[1]]:g.at,r:9,ghat:g,ty:13})}}
+/* where work is found */
+const JOBDEF=of=>[['j-train','Train Driver · Patna Junction','ट्रेन चलाओ',W('a',585,797),'train'],['j-metro','Patna Junction Metro','पटना जंक्शन मेट्रो',W('a',612,743),'metro',0],['j-metro1','Akashvani Metro','आकाशवाणी मेट्रो',W('a',634,472),'metro',1],['j-metro2','Gandhi Maidan Metro','गाँधी मैदान मेट्रो',W('a',762,240),'metro',2],['j-metro3','PMCH Metro','पीएमसीएच मेट्रो',W('a',1080,160),'metro',3],['j-taxi','Station Taxi Stand','स्टेशन टैक्सी',W('a',592,690),'taxi'],['j-sweet','Mithai Delivery','मिठाई डिलीवरी',of('sweets'),'sweet'],['j-med','Medicine Run','दवा पहुँचाओ',of('medical'),'med'],['j-thief','Catch the Thief','चोर पकड़ो',of('kotwali'),'thief'],['j-school','School Drop','स्कूल छोड़ना',W('w',560,190),'school'],['j-boat','Ganga Naav Sawari','गंगा नाव सवारी',W('a',985,-21),'naav'],['j-wm','Ganga Water Metro','गंगा वॉटर मेट्रो',W('a',505,-88),'wmetro']];
